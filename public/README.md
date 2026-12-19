@@ -1,10 +1,1 @@
-# ESG Bonn — static snapshot
-
-This directory is a static snapshot of the public WordPress homepage at `https://esgbonn.de/`.
-
-The snapshot preserves the rendered homepage content and the locally downloaded stylesheets,
-fonts, scripts, logos, and homepage images. WordPress administration, forms, search, calendars,
-AJAX, and other dynamic features are intentionally not included. Navigation links that point to
-pages not part of this bounded snapshot continue to point to the canonical WordPress site.
-
-The snapshot is published automatically with GitHub Pages from the `public/` directory.
+# ESG Bonn — static snapshot\n\nThis directory is a static snapshot of the public WordPress homepage at `https://esgbonn.de/`.\n\nThe snapshot preserves the rendered homepage and its downloaded local assets. WordPress\nadministration, forms, search, calendars, AJAX, and other dynamic features are not included.\nNavigation links outside this snapshot continue to point to the canonical WordPress site.\n\nRegenerate and publish it with `./deploy.sh`.\n
