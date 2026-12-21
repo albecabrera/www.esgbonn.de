@@ -1,0 +1,75 @@
+name: Watchdog
+
+# Probes the school website every 10 minutes. If it is down (3 failed probes in a row),
+# a signed (HMAC) control call switches the school server to this static mirror.
+# When it is healthy again, a signed call switches back. No secret is stored in this repo.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      simulate_failure:
+        description: "Treat the probe as failed (end-to-end test of the failover)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: write   # only used to re-enable this schedule (GitHub pauses idle schedules)
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'albecabrera/www.esgbonn.de'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      SITE_URL: ${{ vars.ESG_SITE_URL || 'https://esgbonn.de' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Keep schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable watchdog.yml --repo "$GITHUB_REPOSITORY" || true
+
+      - name: Probe school website
+        id: probe
+        run: |
+          healthy=false
+          if [ "${{ inputs.simulate_failure }}" = "true" ]; then
+            echo "Simulated failure requested."
+          else
+            for attempt in 1 2 3; do
+              out="$(mktemp)"
+              code="$(curl -sS -m 15 -o "$out" -w '%{http_code}' \
+                -A 'ESG-Watchdog/1.0' "${SITE_URL}/?esg_probe=1&t=$(date +%s)" || echo 000)"
+              size="$(wc -c < "$out" | tr -d ' ')"
+              if [ "$code" = "200" ] && [ "$size" -gt 5000 ] && grep -qi '</html>' "$out"; then
+                healthy=true; echo "Attempt $attempt: healthy (HTTP $code, ${size} bytes)"; break
+              fi
+              echo "Attempt $attempt: unhealthy (HTTP $code, ${size} bytes)"
+              [ "$attempt" -lt 3 ] && sleep 20
+            done
+          fi
+          echo "healthy=$healthy" >> "$GITHUB_OUTPUT"
+
+      - name: Activate failover (site unhealthy)
+        if: steps.probe.outputs.healthy != 'true'
+        env:
+          ESG_FAILOVER_SECRET: ${{ secrets.ESG_FAILOVER_SECRET }}
+          ESG_FAILOVER_URL: ${{ secrets.ESG_FAILOVER_URL }}
+        run: |
+          echo "::warning::School site unhealthy - requesting failover to the static mirror"
+          bash scripts/signed-call.sh "$ESG_FAILOVER_URL" activate "watchdog-unhealthy" | tail -n 1
+
+      - name: Deactivate failover (site healthy)
+        if: steps.probe.outputs.healthy == 'true'
+        env:
+          ESG_FAILOVER_SECRET: ${{ secrets.ESG_FAILOVER_SECRET }}
+          ESG_FAILOVER_URL: ${{ secrets.ESG_FAILOVER_URL }}
+        run: bash scripts/signed-call.sh "$ESG_FAILOVER_URL" deactivate "watchdog-healthy" | tail -n 1

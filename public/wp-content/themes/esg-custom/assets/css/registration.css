@@ -1,0 +1,38 @@
+/* Two complete reading columns, sourced from the original registration pages. */
+.page-id-2600 .page-body__single {
+  max-width: 1440px;
+}
+.registration-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  align-items: start;
+}
+.registration-card {
+  min-width: 0;
+  border: 1px solid var(--clr-border, #cbd5e1);
+  border-radius: 16px;
+  background: var(--clr-white, #fff);
+  overflow: hidden;
+}
+.registration-card__header {
+  padding: clamp(1rem, 2vw, 1.75rem);
+  background: #eaf0fb;
+  color: #172554;
+  border-bottom: 1px solid var(--clr-border, #cbd5e1);
+}
+.registration-card__header h2 { margin: 0 0 .75rem; color: inherit; }
+.registration-card__header p { margin: 0 0 1rem; line-height: 1.7; }
+.registration-card__header p a { color: #1e40af; text-decoration: underline; }
+.registration-card__open { background: #1e40af; color: #fff; line-height: 1.5; white-space: normal; }
+.registration-card__open:hover { background: #172554; color: #fff; }
+.registration-card__content { padding: clamp(1rem, 2vw, 1.75rem); overflow-wrap: anywhere; }
+.registration-card__content :is(iframe, object, embed, img) { max-width: 100%; }
+.registration-card__content :is(h2, h3, h4) { line-height: 1.35; }
+[data-theme="dark"] .registration-card { background: #111d32; border-color: #43516b; }
+[data-theme="dark"] .registration-card__header { background: #1c2c49; color: #f1f5f9; border-color: #43516b; }
+[data-theme="dark"] .registration-card__header p a { color: #bfdbfe; }
+.registration-card a:focus-visible { outline: 3px solid #2563eb; outline-offset: 4px; }
+@media (max-width: 760px) {
+  .registration-overview { grid-template-columns: minmax(0, 1fr); }
+}
