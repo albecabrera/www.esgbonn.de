@@ -1,3 +1,16 @@
+!function(){const o=window.navigator.userAgent;Object.entries({android:/android/i,iphone:/iPhone/i,ipad:/iPad/i}).forEach((([n,i])=>{o.match(i)&&document.body.classList.add(`tec-is-${n}`)}))}(),window.tec=window.tec||{},window.tec.common=window.tec.common||{},window.tec.common.userAgent={};HTTP/1.1 200 OK
+Server: nginx
+Date: Tue, 22 Dec 2026 22:19:45 GMT
+Content-Type: application/javascript
+Content-Length: 3166
+Last-Modified: Wed, 20 May 2026 11:43:42 GMT
+Connection: keep-alive
+Vary: Accept-Encoding
+Cache-Control: public, max-age=31536000
+ETag: "6a0d9e6e-c5e"
+Alt-Svc: h3=":443"; ma=86400
+Accept-Ranges: bytes
+
 // // Initialize for Elementor
 (function (elementor) {
     'use strict';

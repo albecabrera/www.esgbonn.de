@@ -1,5 +1,5 @@
 (function(){
-  var s='2026-12-20T23:57:53Z';
+  var s='2026-12-23T08:52:16Z';
   var b=document.createElement('div');
   b.setAttribute('role','status');
   b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#12335c;color:#fff;font:14px/1.4 system-ui,sans-serif;padding:8px 14px;text-align:center';
